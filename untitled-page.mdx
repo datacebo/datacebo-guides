@@ -13,9 +13,9 @@ There are other ways to create test data. You can use a rule-based generator, an
 There are various ways to create synthetic test data, and the best one for you will depend on your particular testing scenario. This guide covers when to use each synthetic data generation method, and how to reproduce the patterns most relevant to your test.
 
 <picture>
-  <source media="(max-width: 767px)" srcSet="/images/generation-methods/fraud-throughput-mobile.png" width="1290" height="2574" />
+  <source media="(max-width: 767px)" srcSet="/images/fraud-throughput-mobile-preview.png" width="1290" height="2916" />
 
-  <img src="/images/generation-methods/fraud-throughput-desktop.png" width="3060" height="1530" className="w-full h-auto" alt="At the same $800 review threshold, 3% of the illustrative payment mix and 20% of uniformly generated fake payments go to slower fraud review." />
+  <img src="/images/fraud-throughput-desktop-preview.png" width="3060" height="1719" className="w-full h-auto" alt="At the same $800 review threshold, 3% of the illustrative payment mix and 20% of uniformly generated fake payments go to slower fraud review." />
 </picture>
 
 Synthetic data is data generated using an algorithm or software. In our guides, we focus on generating tabular relational data: data that is stored in tables or files, and where different values are implicitly or explicitly connected. An estimated 80% of enterprise data is tabular data (sometimes called "relational" or "structured" data).
@@ -36,9 +36,9 @@ For this to work:
 </Note>
 
 <picture>
-  <source media="(max-width: 767px)" srcSet="/images/generation-methods/payment-distributions-mobile.png" width="1290" height="3765" />
+  <source media="(max-width: 767px)" srcSet="/images/payment-distributions-mobile-preview.png" width="1290" height="3225" />
 
-  <img src="/images/generation-methods/payment-distributions-desktop.png" width="3060" height="1521" className="w-full h-auto" loading="lazy" alt="Basic and premium accounts have the same uniform payment distribution in the fake-data example. Rules give each account type its own distribution. The model example follows the peaks and tails of simulated reference payments." />
+  <img src="/images/payment-distributions-preview.png" width="3060" height="1500" className="w-full h-auto" loading="lazy" alt="Basic and premium accounts have the same uniform payment distribution in the fake-data example. Rules give each account type its own distribution. The model example follows the peaks and tails of simulated reference payments." />
 </picture>
 
 <Note>
@@ -68,8 +68,6 @@ Fake data generation methods copy the tabular structure of the real data and the
 
 Fake data generation doesn't require much user input. Users provide metadata, including column names, types, and connections, and may optionally provide ranges for each column. Most tools are able to generate fake data with this minimal information.
 
-{/* TODO: "watch a video here" has no link in the source doc. Add the video URL before publishing. */}
-
 <Note>
   Optionally, users may use AI to manually insert some patterns into the data. If you are interested in how this works, you can watch a video here. Tonic Fabricate allows users to do this.
 </Note>
@@ -91,8 +89,6 @@ Fake data has a very limited set of uses. Perhaps the most common use case is in
 ### Where should I not use fake data generation methods?
 
 If your data needs to resemble real data in anything more than a superficial way, you shouldn't use fake data.
-
-{/* TODO (Cara's comment): the next two paragraphs repeat the fraud-agent example from the introduction. Decide whether to cut or shorten them before publishing. */}
 
 Consider a banking AI agent that evaluates transactions for potential fraud and flags them for additional review. For high-value transactions, the agent invokes more computationally expensive workflows, including additional reasoning steps, retrieval of historical transaction patterns, and queries across multiple internal systems. Low-value transactions, however, are processed using much simpler logic.
 
@@ -174,8 +170,6 @@ AI model-based generation relies on AI models to generate synthetic data. Broadl
 
 ### Using Claude or ChatGPT to generate data
 
-{/* TODO (Kalyan's comment): link "This video" to the LLM and tabular synthetic data generation video before publishing. */}
-
 The first approach repurposes large language models (such as Claude or ChatGPT) for tabular data generation. Generating data in this way may involve prompting the model with additional rules, and/or creating custom software around the existing model. Due to the token usage required to generate entire relational databases, this method can be prohibitively expensive. This video covers the challenges involved in using a pretrained generative model to produce synthetic data.
 
 #### User input and effort
@@ -211,10 +205,6 @@ Successfully modeling these environments at scale requires systems that can auto
 #### User input and effort
 
 A well-developed and mature platform for training your generative relational model will require minimal effort from the user. It should be able to automatically learn relationships in your database (primary key, foreign key), detect lineage and implicit relationships (constraints), and model statistical dependencies.
-
-{/* Held back (Kalyan's comment: "This sentence would be a future date."). Uncomment and link once the ten-requirements guide is live:
-  This guide covers the ten core requirements for a well-trained generative relational model: the markers a platform must meet in order to effectively learn a generative relational model from a relational database.
-  */}
 
 #### Statistical quality
 
