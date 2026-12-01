@@ -12,11 +12,13 @@ There are other ways to create test data. You can use a rule-based generator, an
 
 There are various ways to create synthetic test data, and the best one for you will depend on your particular testing scenario. This guide covers when to use each synthetic data generation method, and how to reproduce the patterns most relevant to your test.
 
-<picture>
-  <source media="(max-width: 767px)" srcSet="/images/fraud-throughput-mobile-preview.png" width="1290" height="2916" />
+<div className="block md:hidden">
+  <img src="/images/fraud-throughput-mobile-preview.png" width="1290" height="2916" className="w-full h-auto" loading="lazy" alt="At the same $800 review threshold, 3% of the illustrative payment mix and 20% of uniformly generated fake payments go to slower fraud review." />
+</div>
 
-  <img src="/images/fraud-throughput-desktop-preview.png" width="3060" height="1719" className="w-full h-auto" alt="At the same $800 review threshold, 3% of the illustrative payment mix and 20% of uniformly generated fake payments go to slower fraud review." />
-</picture>
+<div className="hidden md:block">
+  <img src="/images/fraud-throughput-desktop-preview.png" width="3060" height="1719" className="w-full h-auto" loading="lazy" alt="At the same $800 review threshold, 3% of the illustrative payment mix and 20% of uniformly generated fake payments go to slower fraud review." />
+</div>
 
 Synthetic data is data generated using an algorithm or software. In our guides, we focus on generating tabular relational data: data that is stored in tables or files, and where different values are implicitly or explicitly connected. An estimated 80% of enterprise data is tabular data (sometimes called "relational" or "structured" data).
 
@@ -35,11 +37,13 @@ For this to work:
   A dataset can have referential integrity and still not match the real data statistically. For instance, it can give every account exactly five payments, even when the real data contains many inactive accounts and a few very active ones. Fake data can give you valid IDs to exercise the join. Rules can express known patterns; for instance, they can generate more payments for a particular account type. A generative relational model that has been trained on both tables can learn how payment numbers and amounts vary with account type.
 </Note>
 
-<picture>
-  <source media="(max-width: 767px)" srcSet="/images/payment-distributions-mobile-preview.png" width="1290" height="3225" />
+<div className="block md:hidden">
+  <img src="/images/payment-distributions-mobile-preview.png" width="1290" height="3225" className="w-full h-auto" loading="lazy" alt="Basic and premium accounts have the same uniform payment distribution in the fake-data example. Rules give each account type its own distribution. The model example follows the peaks and tails of simulated reference payments." />
+</div>
 
+<div className="hidden md:block">
   <img src="/images/payment-distributions-preview.png" width="3060" height="1500" className="w-full h-auto" loading="lazy" alt="Basic and premium accounts have the same uniform payment distribution in the fake-data example. Rules give each account type its own distribution. The model example follows the peaks and tails of simulated reference payments." />
-</picture>
+</div>
 
 <Note>
   An open source library, SDMetrics, provides a way to evaluate relational synthetic data across different metrics, while this guide offers a way to improve synthetic data quality.
