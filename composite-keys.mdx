@@ -114,13 +114,13 @@ The "columns" section of the SDV metadata should list out the synthetic data typ
 
 The columns that form a composite key can be anything! This includes:
 
-- Statistical sdtypes such boolean, categorical, numerical, or datetime columns
+- Statistical sdtypes such as boolean, categorical, numerical, or datetime columns
 - ID sdtypes that have a Regex format
 - PII sdtypes that represent real world concepts like phone numbers or emails
 
 However, SDV enforces that the composite key should not contain only statistical columns. In other words, **composite keys should contain at least 1 column that is an ID or PII.** In practice, we have found that an all-statistical composite key doesn't make sense. For example, having a composite primary key with 2 boolean columns would result in a very small table of only 4 rows.
 
-The requirement also allows SDV to create unlimited synthetic data. If all the columns in a composite key were statistical in nature (such boolean), then it inherently limits the amount of synthetic data that can be created. A non-statistical column (ID or PII) is virtually unbounded in the amount of values that it can have; for example, if an ID is a UUID, it's possible to create billions of synthetic values. 
+The requirement also allows SDV to create unlimited synthetic data. If all the columns in a composite key were statistical in nature (such as boolean), then it inherently limits the amount of synthetic data that can be created. A non-statistical column (ID or PII) is virtually unbounded in the amount of values that it can have; for example, if an ID is a UUID, it's possible to create billions of synthetic values. 
 
 We recommend using metadata validation to ensure that your composite key and sdtype specification is correct.
 
@@ -136,8 +136,8 @@ While anyone is allowed to create and validate a metadata with composite keys, o
 ```python
 from sdv.multi_table import HSASynthesizer
 
-synthesizer = HSASynthesizer(metadata),
-syntheizer.fit(data)
+synthesizer = HSASynthesizer(metadata)
+synthesizer.fit(data)
 synthetic_data = synthesizer.sample()
 ```
 
@@ -253,7 +253,7 @@ One common situation in enterprise schemas is that one of the columns in a prima
 
 ## Example #2: Multiple overlapping columns in composite keys
 
-The same concept can also happen with multiple columns. For example, the Lab results table may have a composite primary key with three columns (Patient ID, Date, and Lab Test). Out of these columns, 2 of them (Patient ID and Date) are a composite foreign key into the Patients visits table. This is allowed because the references are the same length – the Patient ID and Date from the Lab results table match up exactly with the Patient ID and Date columns from the Patient visits table.
+The same concept can also happen with multiple columns. For example, the Lab results table may have a composite primary key with three columns (Patient ID, Date, and Lab Test). Out of these columns, 2 of them (Patient ID and Date) are a composite foreign key into the Patient visits table. This is allowed because the references are the same length – the Patient ID and Date from the Lab results table match up exactly with the Patient ID and Date columns from the Patient visits table.
 
 <Frame>
   ![Composite Key Multi Overlap](/images/Composite_Key_Multi_Overlap.png)

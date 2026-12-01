@@ -46,7 +46,7 @@ You can then add these constraints to your SDV synthesizer (AI model). SDV uses 
 
 ```python
 patients_synthesizer.add_constraints([healthcare_constraint])
-patients_synthesizer.fit_(data)
+patients_synthesizer.fit(data)
 
 valid_synthetic_data = patients_synthesizer.sample(num_rows=1000)
 ```
@@ -76,7 +76,7 @@ Some constraints arise as a result of universal rules. These rules are always tr
 
 The most common example of this is the concept of time. The invariant is: _Time must always move forward._ This typically manifests as constraints between different date attributes in a database. For example:
 
-- An item must be crated before it can take any action (e.g. a person must be born before visiting a practitioner, or an account created before making a transaction)
+- An item must be created before it can take any action (e.g. a person must be born before visiting a practitioner, or an account created before making a transaction)
 - An interval's start date must always occur before the end date (e.g. an insurance policy start/end dates, or a hospital patient's intake/discharge dates)
 - And so on.
 
@@ -86,7 +86,7 @@ Universal invariants result in constraints that are derived from mathematics, ph
 
 Constraints can also arise from industry-specific definitions, which act as invariants within that specific field. As the legal and compliance framework matures within an industry, this results in constraints that look similar between databases in the same industry.
 
-Within the financial services industry, one example is the Know Your Customer (KYC) regulations which are part of a global anti-money laundering effort. This regulation includes mandates such as collecting identifying information and verifying it. As a result, a financial services database might have a constraint that anyone within an account balance of over \$10,000 must be verified.
+Within the financial services industry, one example is the Know Your Customer (KYC) regulations which are part of a global anti-money laundering effort. This regulation includes mandates such as collecting identifying information and verifying it. As a result, a financial services database might have a constraint that anyone with an account balance of over \$10,000 must be verified.
 
 <Frame caption='As a result of the "Know Your Customer" regulations, any account with a balance over $10,000 must be verified. Accounts with lower balances may or may not be verified. In SDV, this can be achieved using the MixedScales constraint class.'>
   ![Account Summary](/images/Account-Summary.png)
@@ -94,7 +94,7 @@ Within the financial services industry, one example is the Know Your Customer (K
 
 On the other hand, the healthcare industry has different regulations such as the Health Insurance Portability and Accountability Act (HIPAA), which govern the privacy and security of a patient's healthcare information and who has access to it. As a result, a healthcare dataset might have a constraint that lab test results can only be shared if the patient has provided consent.
 
-<Frame caption="HIPPA regulation states that medical results can only be shared with other parties if the patient has consented. So the ResultsShared can only be true if PatientConsent is also true. In SDV, this can be achieved using the predefined FixedCombinations constraint class.">
+<Frame caption="HIPAA regulation states that medical results can only be shared with other parties if the patient has consented. So the ResultsShared can only be true if PatientConsent is also true. In SDV, this can be achieved using the predefined FixedCombinations constraint class.">
   ![Lab Test Export](/images/Lab-Test-Export.png)
 </Frame>
 
@@ -134,12 +134,12 @@ Another example is when there are so many different entities that the database d
 
 # Takeaways
 
-The table below summarizes different different types of rules, and how you can supply constraints to SDV to adhere to those rules.
+The table below summarizes different types of rules, and how you can supply constraints to SDV to adhere to those rules.
 
 | Reason for constraint | **Examples** | **Predefined SDV classes** |
 | --- | --- | --- |
 | Universal invariants | <ul><li>A person must be born before visiting a practitioner</li><li>An insurance policy must start before it ends</li></ul> | Inequality (for both) |
-| Industry concepts & regulations | <ul><li>"Know Your Customer" regulation: Anyone within an account balance of over \$10,000 must be verified</li><li>HIPAA compliance: lab test results can only be shared if the patient has provided consent</li></ul> | <ul><li>MixedScales</li><li>FixedCombinations</li></ul> |
+| Industry concepts & regulations | <ul><li>"Know Your Customer" regulation: Anyone with an account balance of over \$10,000 must be verified</li><li>HIPAA compliance: lab test results can only be shared if the patient has provided consent</li></ul> | <ul><li>MixedScales</li><li>FixedCombinations</li></ul> |
 | Organizational standards & workflows | <ul><li>The insurance claim must follow a chain of events from being submitted, to being reviewed, to being approved or denied</li><li>The creator of the trade must be a different party than the approver</li></ul> | <ul><li>FixedNullCombinations</li><li>SelfReferentialHierarchy</li></ul> |
 | Database system design | <ul><li>The account type must be synchronized across the accounts and transactions table</li><li>Individual, company, and non-profit accounts refer to different tables</li></ul> | <ul><li>CarryoverColumns</li><li>PolymorphicRelationship</li></ul> |
 
