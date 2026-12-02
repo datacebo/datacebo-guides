@@ -75,7 +75,7 @@ The table below summarizes the differences between the two approaches.
 
 With Tonic Structural, users must provide access to the source database each time they want to create a new subset or refresh the data. The entire workflow must also be catalogued and maintained.
 
-With Datacebo's SDV Enterprise, a model is trained once. Users can then sample from it repeatedly to test various scenarios, including scenarios that have not yet been seen in the production data. Each new sample will contain different data, but all samples will preserve business rules, structural relationships, and referential integrity. Access to the production data must be provided for model retraining, which is necessary if the source database changes (such as when columns or tables are added or business logic is updated).
+With DataCebo's SDV Enterprise, a model is trained once. Users can then sample from it repeatedly to test various scenarios, including scenarios that have not yet been seen in the production data. Each new sample will contain different data, but all samples will preserve business rules, structural relationships, and referential integrity. Access to the production data must be provided for model retraining, which is necessary if the source database changes (such as when columns or tables are added or business logic is updated).
 
 ### 2. How does each approach preserve business rules, and what is required for configuration?
 
@@ -105,7 +105,7 @@ With DataCebo’s SDV Enterprise, the trained GRM is a reusable asset available 
 
 Tonic Structural detects schema changes and alerts users. Depending on the workspace settings, it can either block generation or automatically apply generators to new or changed columns. The user updates various settings to account for the schema changes and then runs the workflow again. They might also need to update the subset definition.
 
-With SDV enterprise, the GRM must be retrained whenever there is a schema change, or when new tables or additional columns have been added. Because the model learns the patterns in the data and has extrapolation capabilities, it does not need to be retrained to account for new or additional production data. The model can generate data in the neighborhood of data it has seen, and can account for any novel data cases or specific edge cases that interest the user.
+With SDV Enterprise, the GRM must be retrained whenever there is a schema change, or when new tables or additional columns have been added. Because the model learns the patterns in the data and has extrapolation capabilities, it does not need to be retrained to account for new or additional production data. The model can generate data in the neighborhood of data it has seen, and can account for any novel data cases or specific edge cases that interest the user.
 
 ### 7. What infrastructure and batch processing does each approach require?
 
@@ -131,7 +131,7 @@ No, SDV Enterprise does not send any of your production data to an LLM. The plat
 
 ### 12. When would I use Tonic Fabricate instead of Tonic Structural?
 
-You can use Tonic Fabricate if you want to generate data from scratch using only schema information. Tonic Fabricate allows you to generate random data (equivalent to what you would get from Faker). You can also update this data by specifying rules to Tonic’s data agent—for instance, "_make 80% of my data be of account_type= savings and 20% of my data be account_type = checking._"You can also enhance data generation by providing data profiles extracted from your database. Overall, this software is a replacement for rule-based data generation.
+You can use Tonic Fabricate if you want to generate data from scratch using only schema information. Tonic Fabricate allows you to generate random data (equivalent to what you would get from Faker). You can also update this data by specifying rules to Tonic’s data agent—for instance, "_make 80% of my data be of account_type= savings and 20% of my data be account_type = checking._" You can also enhance data generation by providing data profiles extracted from your database. Overall, this software is a replacement for rule-based data generation.
 
 You can use Tonic Structural if you want to generate realistic data that captures your production data's statistical patterns and business rules. If you extract a subset of the data, you can inspect the subset and fix any inconsistencies.
 
