@@ -1,0 +1,248 @@
+---
+title: "Creating Synthetic Data for Relational Databases with SDV"
+description: "Using generative relational models"
+---
+
+<style>
+  {`
+    .figure-mobile { display: none; }
+    .figure-mobile img, .figure-desktop img { width: 100%; height: auto; }
+    @media (max-width: 767px) {
+      .figure-mobile { display: block; }
+      .figure-desktop { display: none; }
+    }
+    `}
+</style>
+
+The term **_synthetic data_** refers to data that is created from a machine rather than collected from observations in the real world. Synthetic data can cover many different types of media factors such as images, audio, text, or tables. Of these types of media, multi-table databases are particularly important because this is where most of the valuable, sensitive data in an enterprise is stored.[^1]
+
+In this article, we'll go over important properties of multi-table databases that are important to capture when creating synthetic data. Then, we'll go through an AI-native approach that captures these database properties inside a generative relational model. We'll use that model to create synthetic data. DataCebo's commercial software, SDV Enterprise, is critical for achieving this.
+
+## Important properties of a multi-table database
+
+Almost all businesses store valuable data inside of relational databases or database warehouses. This data is typically organized into individual datasets (schemas) that contain many tables. Each table is organized into rows and columns, connected to other tables via primary-foreign key references. Within a mature enterprise, an ERP setup can span up to 20 thousand tables[^2] in total.
+
+Before creating synthetic data for a multi-table database, it's important to get a deeper understanding of what this type of data contains. In this section, we'll consider some key properties that are inherent to multi-table databases. These become relevant when the goal is to create a synthetic version of the same database.
+
+### Example Data: Financial Dataset
+
+For the purposes of this article, we'll use a small sample dataset that contains financial information. This dataset was derived from actual banking information from a Czech bank.[^3] The schema contains only seven tables, which is a heavy simplification of an enterprise schema that can contain hundreds of tables. Still, it contains many relevant properties that are often repeated in larger, more complex schemas which makes for a good representative illustration.
+
+The schema diagram of the different tables is shown below, where each block represents a different table.
+
+<div className="figure-mobile">
+  <img src="/images/grm-00-schema-diagram-mobile.png" width="1290" height="1067" loading="lazy" alt="Financial database schema: customer and account both feed account_role, which feeds account_card. account also feeds loan_contract, standing_order and account_transaction." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-00-schema-diagram-desktop.png" width="3060" height="1280" loading="lazy" alt="Financial database schema: customer and account both feed account_role, which feeds account_card. account also feeds loan_contract, standing_order and account_transaction." />
+</div>
+
+This dataset covers different elements of the core customer and account information of a bank. The customer table refers to individuals who are interacting with the bank, and the account table refers to the bank accounts that they own. The account_role table connects a customer with an account. This is needed because one customer does not necessarily have only one account; some customers can have multiple accounts set up for different purposes, and some accounts can be co-owned by multiple customers, such as couples, business co-owners, or families.
+
+All other tables refer to products and transactions that come from the accounts. The account_card table refers to credit cards issued to the roles, while loan_contract, standing_order, and account_transaction refer to the different financial instruments and actions that can take place on the accounts.
+
+Overall, the dataset showcases important properties that occur in multi-table datasets: Complex relationships, statistical patterns, business rules, embedded context.
+
+### Complex Relationships
+
+The schema diagram already shows us that multi-table databases are connected, for example account and account_transaction. Every account can have 0 or more transactions on it. In terms of the data tables, that means that each transaction contains a reference (foreign key) to the account that sourced it (primary key). A critical property is **referential integrity**: A transaction's source account must be a valid one that's also present in the database. In other words, there should be no broken links or unknown references.
+
+<div className="figure-mobile">
+  <img src="/images/grm-01-referential-integrity-mobile.png" width="1290" height="2038" loading="lazy" alt="Referential integrity: account_id is the primary key of account, and source_account_id in account_transaction is a foreign key that refers to an existing account_id." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-01-referential-integrity-desktop.png" width="3060" height="1314" loading="lazy" alt="Referential integrity: account_id is the primary key of account, and source_account_id in account_transaction is a foreign key that refers to an existing account_id." />
+</div>
+
+Another relevant property is the **cardinality** or number of references between the tables. We've seen before that an account can be associated with 0 or more transactions. We can define the cardinality in this case as "0 or more." But this isn't true of all references. For example, accounts are also connected to loans. However, in this database system, an account can have at most 1 loan associated with it, making this cardinality "0 or 1."
+
+<div className="figure-mobile">
+  <img src="/images/grm-02-cardinality-mobile.png" width="1290" height="1856" loading="lazy" alt="Cardinality: each account has zero or one loans in account_loan, never two or more." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-02-cardinality-desktop.png" width="3060" height="1314" loading="lazy" alt="Cardinality: each account has zero or one loans in account_loan, never two or more." />
+</div>
+
+Enterprise databases are also likely to contain **composite keys**, which is when multiple columns together act as the singular primary and foreign key reference. For example in the case of the account_role table. In this table, each row is uniquely identified by the combination of both the account ID and the customer ID, making this a composite primary key. Then table account_card, which references account_role, also needs both ID columns to form the reference.
+
+<div className="figure-mobile">
+  <img src="/images/grm-03-composite-key-mobile.png" width="1290" height="1917" loading="lazy" alt="Composite key: customer_id and account_id together are the primary key of account_role and a composite foreign key in account_card." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-03-composite-key-desktop.png" width="3060" height="1198" loading="lazy" alt="Composite key: customer_id and account_id together are the primary key of account_role and a composite foreign key in account_card." />
+</div>
+
+### Statistical Patterns
+
+Inside the tables, there are also statistical patterns based on all the data that is collected. This is an emergent property. It is not defined by the database setup or structure, like the primary-foreign key relationships, but rather something that emerges after collecting the data. Additionally, these patterns aren't fixed. Based on changing user or consumer behavior, the data patterns may drift over time.
+
+Some examples of these patterns include:
+
+- the distribution within a single column or attribute of the data, such as the principal amount of the loan, and
+- and the correlation of data between different columns, such as how a loan's principal amount relates to the duration (term) of the loan. Correlations may also be present across different tables.
+
+<div className="figure-mobile">
+  <img src="/images/grm-04-statistical-patterns-mobile.png" width="1290" height="2404" loading="lazy" alt="Statistical patterns: loan principal amounts are right-skewed, and longer loan terms have higher principal amounts." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-04-statistical-patterns-desktop.png" width="3060" height="1400" loading="lazy" alt="Statistical patterns: loan principal amounts are right-skewed, and longer loan terms have higher principal amounts." />
+</div>
+
+### Business Rules
+
+Business rules are intrinsic to the application that the database serves. Unlike statistical patterns, business rules are rules that must be true of every single datapoint within the relevant tables. Some business rules that might be enforced by writing checks within the database schema itself. Others might occur implicitly based on how your application writes the data to the database. And yet, other types of rules might just represent natural facts of the universe (like a parent being older than a child) or concepts within your industry or domain.
+
+Our financial dataset contains many different types of business rules. Simpler rules may all take place within a single table, for example inside the account table, the account creation timestamp must always occur before (or at the same time as) the time the account was last updated. This is a natural law that is true of all accounts.
+
+<div className="figure-mobile">
+  <img src="/images/grm-05-simple-business-rule-mobile.png" width="1290" height="1202" loading="lazy" alt="Simple business rule: in the account table, created_timestamp is always less than or equal to updated_timestamp." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-05-simple-business-rule-desktop.png" width="3060" height="1198" loading="lazy" alt="Simple business rule: in the account table, created_timestamp is always less than or equal to updated_timestamp." />
+</div>
+
+More complex rules may span across multiple tables. For example, this particular bank only issues credit cards to the primary owners of accounts—not to any other roles like authorized signers. So in this case, the foreign key of a card must always always refer to a primary owner.
+
+<div className="figure-mobile">
+  <img src="/images/grm-06-complex-business-rule-mobile.png" width="1290" height="1727" loading="lazy" alt="Complex business rule: only a PRIMARY_OWNER in account_role can be issued a card; AUTHORIZED_SIGNER rows never appear in account_card." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-06-complex-business-rule-desktop.png" width="3060" height="1314" loading="lazy" alt="Complex business rule: only a PRIMARY_OWNER in account_role can be issued a card; AUTHORIZED_SIGNER rows never appear in account_card." />
+</div>
+
+An enterprise dataset may have several instances of such business rules that must be true in order for the data to be valid.
+
+### Embedded Context
+
+Datasets also contain **embedded context** within them. Usually, embedded context appears when there are higher level concepts within your data, such as specific types of ID columns or PII values.
+
+One example in our financial dataset is the ID value of credit cards. The ID takes a particular format: The first part encodes the type of card, followed by a random set of characters and digits. This first part of each ID represents embedded context, as the type of card can only be one of three distinct types: GOLD, CLASSIC, or STUDENT.
+
+<div className="figure-mobile">
+  <img src="/images/grm-07-embedded-context-mobile.png" width="1290" height="1278" loading="lazy" alt="Embedded context: an account_card_id such as GOLD-N41XLQ2U combines a card type with random characters." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-07-embedded-context-desktop.png" width="3060" height="924" loading="lazy" alt="Embedded context: an account_card_id such as GOLD-N41XLQ2U combines a card type with random characters." />
+</div>
+
+Embedded context can also surround PII values or columns that represent higher-level ("real world") concepts. For example, the customers table contains the city, state, country, and postal code for each person. The implicit context here is that these must pull from actual locations in the US. A combination like "Boston, California, 00123" is not valid because (a) Boston is not a city in the state of California, and (b) the postal code "00123" is not assigned to any region in the US.
+
+<div className="figure-mobile">
+  <img src="/images/grm-08-real-world-embedded-context-mobile.png" width="1290" height="1715" loading="lazy" alt="Real-world embedded context: the city, state, country and zipcode columns in customer each refer to an actual place in the US, such as South Bend, Indiana and Sacramento, California." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-08-real-world-embedded-context-desktop.png" width="3060" height="1198" loading="lazy" alt="Real-world embedded context: the city, state, country and zipcode columns in customer each refer to an actual place in the US, such as South Bend, Indiana and Sacramento, California." />
+</div>
+
+## Capturing database properties with a model
+
+When creating synthetic data for a database, we want to create entirely new entities that don't necessarily have any 1-to-1 mapping with the real ones. This keeps us from being tied to what the original data contained. It allows us to scale up from the original dataset, or create scenarios that never actually occurred in the original data. The new entities should, together, form a dataset that captures all the properties that we've discussed.
+
+In our example with the financial dataset, this means capturing:
+
+1. **Complex relationships.** Each table should contain all-new synthetic entities—like synthetic customers, synthetic accounts, synthetic loans, and so on—that are connected with valid foreign/primary keys. The synthetic database should have referential integrity and respect the cardinality of the relationships.
+2. **Statistical patterns.** The synthetic data should exhibit similar aggregate statistical patterns as the original data. This could refer to the distributions of individual columns, correlations, as well as correlations between different tables.
+3. **Business rules.** The synthetic data should adhere to the business rules that are present within the original data. For example, a synthetic account should show its creation date being before its update date. And synthetic credit cards should only be issued to synthetic primary owners of the account.
+4. **Embedded context.** The synthetic data should capture and exhibit the same embedded context within the values that it creates. For example, the credit cards should have an appropriate prefix based on the type of card (GOLD, CLASSIC, or STUDENT), and the customer locations should be valid city, state, and postal code combinations within the US.
+
+The AI-native approach for this is to create a **generative relational model** that intrinsically captures all of these properties. The model should contain these properties, but not any of the actual data. That way, the model will be able to use the properties to generate a synthetic database on-demand.
+
+The model can be encapsulated in a file that is much smaller than the original database. After all, the number of properties remain static no matter what the original size of the database is. This makes the model file _portable_. You can easily move the model file into a different environment for the purposes of generating synthetic data.
+
+## SDV Enterprise: A software for building the model
+
+The model that is created must be accustomed to your particular database's structure and properties, so a generic foundational model won't work. Instead, you need a software that is able to take in your dataset (or a subset of your dataset), distill it down to its essential properties, and save those properties inside of a model file.
+
+This is exactly what the SDV Enterprise software accomplishes. The software outputs a model file that encapsulates the properties of the dataset. Its algorithms discover and record the properties in such a way that (a) the original data values are never saved inside the model, and (b) the properties can be used at a later point to create synthetic data just from the model file alone.
+
+<div className="figure-mobile">
+  <img src="/images/grm-09-sdv-enterprise-mobile.png" width="1290" height="2908" loading="lazy" alt="SDV Enterprise trains a generative relational model on a subset of the database. The model captures complex relationships, statistical patterns, business rules and embedded context." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-09-sdv-enterprise-desktop.png" width="3060" height="1352" loading="lazy" alt="SDV Enterprise trains a generative relational model on a subset of the database. The model captures complex relationships, statistical patterns, business rules and embedded context." />
+</div>
+
+Below is an example of using the SDV software to create a model file.
+
+```python
+from sdv.multi_table import HSASynthesizer
+
+# learn a model based on data from the original database
+model = HSASynthesizer(metadata)
+model.fit(my_training_data)
+
+# save the model as a portable file
+model.save('prod/db_models/financial_model.pkl')
+```
+
+The result is a portable model file that is ~50MB for this database, no matter how many data rows were originally part of that database. You can share the model file or move to any destination.
+
+<div className="figure-mobile">
+  <img src="/images/grm-10-model-portability-mobile.png" width="1290" height="1970" loading="lazy" alt="Model portability: the 50 MB financial_model.pkl file is copied from the production folder to the development folder." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-10-model-portability-desktop.png" width="3060" height="1386" loading="lazy" alt="Model portability: the 50 MB financial_model.pkl file is copied from the production folder to the development folder." />
+</div>
+
+Then, you just need the model file—not the original database—in order to generate synthetic data.
+
+```python
+from sdv.utils import load_synthesizer
+
+# load the model from the file
+loaded_model = load_synthesizer(filepath='dev/db_models/financial_model.pkl')
+
+# use it to create a synthetic database containing 1000 accounts
+# and the surrounding tables
+synthetic_database = loaded_model.sample(
+    main_table_name='account',
+    num_rows=1000
+)
+```
+
+<div className="figure-mobile">
+  <img src="/images/grm-11-synthetic-data-creation-mobile.png" width="1290" height="2099" loading="lazy" alt="The generative relational model financial_model.pkl generates a complete synthetic database with the same tables and relationships." />
+</div>
+
+<div className="figure-desktop">
+  <img src="/images/grm-11-synthetic-data-creation-desktop.png" width="3060" height="1476" loading="lazy" alt="The generative relational model financial_model.pkl generates a complete synthetic database with the same tables and relationships." />
+</div>
+
+## What's next?: After creating the initial model
+
+SDV Enterprise offers a number of features to verify and improve the model with the goal of creating higher quality synthetic data. This includes:
+
+**Evaluation**: Compare the original and synthetic data across a number of measures. SDV Enterprise offers a Diagnostic Report, which you can use to verify whether the basic properties are met, as well as the Quality Report, which compares the original and synthetic data statistically. You can also run a number of privacy measures if the goal is to share the synthetic data more broadly.
+
+**Configuration**: You can further configure your model to suit your synthetic data needs. For example, you can set the locales of your model in order to create synthetic data in different languages and other parts of the world; in our case, this would apply to the customer names, as well as their locations (city, state, country, and postal code information). You can also configure the model's algorithm to more precisely learn the patterns from your data, or conversely, to add more privacy for them.
+
+**Synthetic data generation**: The model is aware of all the properties in the dataset—but it doesn't mean it has to use all the properties at once. You can request the model to create a synthetic database with a specific type of scenario or data in mind. For example, asking to create a financial database of loans with artificially inflated principal amounts. You can also upscale the synthetic data to create 100x or even 1000x the size of the original database.
+
+## Conclusion
+
+The essence of a database can be captured in a small, portable generative relational model. This model can capture everything including the complex relationships between the tables, statistical patterns in the data, business rules, and embedded context—but importantly, it does not contain any of the original data. This means that you can easily share the model file and use it to generate synthetic data on-demand.
+
+Once created, synthetic databases are useful for a variety of purposes including:
+
+- Creating test data for applications, QA testing, agent testing, and general software development
+- Producing large amounts of data for performance testing of systems, planned migrations, ETL pipelines, or database configurations
+- Supplementing existing data for the purposes of data enhancement, which is useful for data analytics in market research and machine learning
+
+Because structured databases typically house some of the most sensitive data, synthetic databases are an important solution for data access and governance.
+
+[^1]: [https://arxiv.org/abs/2312.04615](https://arxiv.org/abs/2312.04615)
+
+[^2]: [https://retool.com/blog/erp-for-engineers](https://retool.com/blog/erp-for-engineers)
+
+[^3]: [https://webpages.charlotte.edu/mirsad/itcs6265/group1/domain.html](https://webpages.charlotte.edu/mirsad/itcs6265/group1/domain.html)

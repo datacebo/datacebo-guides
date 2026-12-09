@@ -24,7 +24,8 @@
         }
       ]
     },
-    "groups": [
+    "pages": [
+      "untitled-page",
       {
         "group": "Relational",
         "pages": [
