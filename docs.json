@@ -24,14 +24,14 @@
         }
       ]
     },
-    "pages": [
-      "untitled-page",
+    "groups": [
       {
         "group": "Relational",
         "pages": [
           "composite-keys",
           "constraints-101",
-          "generation-methods"
+          "generation-methods",
+          "creating-synthetic-db"
         ]
       },
       {
