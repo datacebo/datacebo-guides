@@ -67,7 +67,7 @@ Another relevant property is the **cardinality** or number of references between
   <img src="/images/grm-02-cardinality-desktop.png" width="3060" height="1314" loading="lazy" alt="Cardinality: each account has zero or one loans in account_loan, never two or more." />
 </div>
 
-Enterprise databases are also likely to contain **composite keys**, which is when multiple columns together act as the singular primary and foreign key reference. For example in the case of the account_role table. In this table, each row is uniquely identified by the combination of both the account ID and the customer ID, making this a composite primary key. Then table account_card, which references account_role, also needs both ID columns to form the reference.
+Enterprise databases are also likely to contain [**composite keys**](https://guides.datacebo.com/composite-keys), which is when multiple columns together act as the singular primary and foreign key reference. For example in the case of the account_role table. In this table, each row is uniquely identified by the combination of both the account ID and the customer ID, making this a composite primary key. Then table account_card, which references account_role, also needs both ID columns to form the reference.
 
 <div className="figure-mobile">
   <img src="/images/grm-03-composite-key-mobile.png" width="1290" height="1917" loading="lazy" alt="Composite key: customer_id and account_id together are the primary key of account_role and a composite foreign key in account_card." />
@@ -118,13 +118,13 @@ More complex rules may span across multiple tables. For example, this particular
   <img src="/images/grm-06-complex-business-rule-desktop.png" width="3060" height="1314" loading="lazy" alt="Complex business rule: only a PRIMARY_OWNER in account_role can be issued a card; AUTHORIZED_SIGNER rows never appear in account_card." />
 </div>
 
-An enterprise dataset may have several instances of such business rules that must be true in order for the data to be valid.
+An enterprise dataset may have several instances of such [business rules](https://guides.datacebo.com/constraints-101) that must be true in order for the data to be valid.
 
 ### Embedded Context
 
 Datasets also contain **embedded context** within them. Usually, embedded context appears when there are higher level concepts within your data, such as specific types of ID columns or PII values.
 
-One example in our financial dataset is the ID value of credit cards. The ID takes a particular format: The first part encodes the type of card, followed by a random set of characters and digits. This first part of each ID represents embedded context, as the type of card can only be one of three distinct types: GOLD, CLASSIC, or STUDENT.
+One example in our financial dataset is the ID value of credit cards. The [ID takes a particular format](https://cookbooks.datacebo.com/cookbook/synthesizing_id_columns_in_sdv_to_match_your_real_data_id_column_patterns/): The first part encodes the type of card, followed by a random set of characters and digits. This first part of each ID represents embedded context, as the type of card can only be one of three distinct types: GOLD, CLASSIC, or STUDENT.
 
 <div className="figure-mobile">
   <img src="/images/grm-07-embedded-context-mobile.png" width="1290" height="1278" loading="lazy" alt="Embedded context: an account_card_id such as GOLD-N41XLQ2U combines a card type with random characters." />
@@ -173,7 +173,7 @@ This is exactly what the SDV Enterprise software accomplishes. The software outp
   <img src="/images/grm-09-sdv-enterprise-desktop.png" width="3060" height="1352" loading="lazy" alt="SDV Enterprise trains a generative relational model on a subset of the database. The model captures complex relationships, statistical patterns, business rules and embedded context." />
 </div>
 
-Below is an example of using the SDV software to create a model file.
+Below is an example of using the SDV software to [create a model file](https://docs.sdv.dev/sdv/modeling/multi-table-synthesizers/hsasynthesizer).
 
 ```python
 from sdv.multi_table import HSASynthesizer
@@ -224,11 +224,11 @@ synthetic_database = loaded_model.sample(
 
 SDV Enterprise offers a number of features to verify and improve the model with the goal of creating higher quality synthetic data. This includes:
 
-**Evaluation**: Compare the original and synthetic data across a number of measures. SDV Enterprise offers a Diagnostic Report, which you can use to verify whether the basic properties are met, as well as the Quality Report, which compares the original and synthetic data statistically. You can also run a number of privacy measures if the goal is to share the synthetic data more broadly.
+**Evaluation**: Compare the original and synthetic data across a number of measures. SDV Enterprise offers a [Diagnostic Report](https://docs.sdv.dev/sdv/evaluation/diagnostic), which you can use to verify whether the basic properties are met, as well as the [Quality Report](https://docs.sdv.dev/sdv/evaluation/data-quality), which compares the original and synthetic data statistically. You can also run a number of [privacy measures](https://docs.sdv.dev/sdv/evaluation/privacy) if the goal is to share the synthetic data more broadly.
 
 **Configuration**: You can further configure your model to suit your synthetic data needs. For example, you can set the locales of your model in order to create synthetic data in different languages and other parts of the world; in our case, this would apply to the customer names, as well as their locations (city, state, country, and postal code information). You can also configure the model's algorithm to more precisely learn the patterns from your data, or conversely, to add more privacy for them.
 
-**Synthetic data generation**: The model is aware of all the properties in the dataset—but it doesn't mean it has to use all the properties at once. You can request the model to create a synthetic database with a specific type of scenario or data in mind. For example, asking to create a financial database of loans with artificially inflated principal amounts. You can also upscale the synthetic data to create 100x or even 1000x the size of the original database.
+**Synthetic data generation**: The model is aware of all the properties in the dataset—but it doesn't mean it has to use all the properties at once. You can request the model to create a synthetic database with [a specific type of scenario or data in mind](https://docs.sdv.dev/sdv/explore/sdv-bundles/targeted-sampling). For example, asking to create a financial database of loans with artificially inflated principal amounts. You can also upscale the synthetic data to create 100x or even 1000x the size of the original database.
 
 ## Conclusion
 
@@ -237,7 +237,7 @@ The essence of a database can be captured in a small, portable generative relati
 Once created, synthetic databases are useful for a variety of purposes including:
 
 - Creating test data for applications, QA testing, agent testing, and general software development
-- Producing large amounts of data for performance testing of systems, planned migrations, ETL pipelines, or database configurations
+- Producing large amounts of data for performance testing of systems, planned migrations, ETL pipelines, or [database configurations](https://datacebo.com/case-studies/powered-by-synthetic-data-105x-improvements-in-query-speeds-after-fine-tuning-database-configs/)
 - Supplementing existing data for the purposes of data enhancement, which is useful for data analytics in market research and machine learning
 
 Because structured databases typically house some of the most sensitive data, synthetic databases are an important solution for data access and governance.
